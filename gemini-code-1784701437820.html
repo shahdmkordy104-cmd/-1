@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>خزنة العتبة الكبرى | لعبة ذكاء احترافية</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+            user-select: none;
+        }
+
+        body {
+            background-color: #030712;
+            color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(37, 99, 235, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(245, 158, 11, 0.06) 0%, transparent 40%);
+        }
+
+        .game-wrapper {
+            width: 440px;
+            height: 720px;
+            background: rgba(11, 15, 25, 0.85);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            border-radius: 24px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 0 60px rgba(0, 0, 0, 0.8), 0 0 30px rgba(59, 130, 246, 0.15);
+            position: relative;
+        }
+
+        /* شريط الحالة العلوي */
+        .hud-header {
+            background: rgba(17, 24, 39, 0.9);
+            padding: 16px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .hud-badge {
+            background: rgba(3, 7, 18, 0.6);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            border: 1px solid rgba(59, 130, 246, 0.25);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .hud-badge span {
+            color: #3b82f6;
+            text-shadow: 0 0 10px rgba(59, 130, 246, 0.5);
+        }
+
+        /* مؤشر الوقت التفاعلي */
+        .timer-container {
+            width: 100%;
+            height: 4px;
+            background: #1e293b;
+            position: relative;
+        }
+
+        .timer-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #3b82f6, #f59e0b);
+            width: 100%;
+            transition: width 0.1s linear;
+        }
+
+        /* منطقة اللغز الرئيسي */
+        .puzzle-arena {
+            flex: 1;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .level-indicator {
+            text-align: center;
+            font-size: 0.8rem;
+            color: #94a3b8;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .puzzle-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 18px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: inset 0 0 15px rgba(0,0,0,0.5);
+        }
+
+        .puzzle-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: #93c5fd;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+
+        .equation-box {
+            font-size: 1.6rem;
+            font-weight: 900;
+            color: #f8fafc;
+            letter-spacing: 1px;
+            margin: 10px 0;
+            padding: 12px;
+            background: rgba(15, 23, 42, 0.6);
+            border-radius: 12px;
+            border: 1px solid rgba(59, 130, 246, 0.2);
+        }
+
+        .hint-text {
+            font-size: 0.85rem;
+            color: #64748b;
+            margin-top: 8px;
+        }
+
+        /* شبكة الخيارات الإجابة */
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-top: 15px;
+        }
+
+        .btn-option {
+            background: linear-gradient(135deg, #1e293b, #0f172a);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 16px;
+            border-radius: 14px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+
+        .btn-option:hover {
+            border-color: #3b82f6;
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .btn-option:active {
+            transform: translateY(0);
+        }
+
+        /* الشاشات التفاعلية (بداية ونهاية) */
+        .screen-overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(3, 7, 18, 0.95);
+            backdrop-filter: blur(15px);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 50;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .screen-overlay h1 {
+            font-size: 2.3rem;
+            font-weight: 900;
+            margin-bottom: 12px;
+            background: linear-gradient(135deg, #ffffff, #93c5fd);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 30px rgba(59,130,246,0.3);
+        }
+
+        .screen-overlay p {
+            font-size: 0.95rem;
+            color: #94a3b8;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .btn-action-primary {
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            color: #fff;
+            border: 1px solid rgba(255,255,255,0.2);
+            padding: 14px 45px;
+            border-radius: 35px;
+            font-size: 1.05rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 25px rgba(37, 99, 235, 0.5);
+            letter-spacing: 1px;
+        }
+
+        .btn-action-primary:hover {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            box-shadow: 0 0 35px rgba(59, 130, 246, 0.8);
+            transform: translateY(-2px);
+        }
+
+        /* رسائل الحالة المؤقتة */
+        .feedback-banner {
+            position: absolute;
+            top: 70px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-20px);
+            background: rgba(16, 185, 129, 0.9);
+            color: #fff;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            opacity: 0;
+            transition: all 0.3s ease;
+            pointer-events: none;
+            z-index: 30;
+        }
+        .feedback-banner.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="game-wrapper">
+        <!-- شريط الحالة العلوي -->
+        <div class="hud-header">
+            <div class="hud-badge">النقاط: <span id="scoreVal">0</span></div>
+            <div class="hud-badge">التتابع: <span id="streakVal">0x</span> 🔥</div>
+            <div class="hud-badge">الأخطاء: <span id="mistakesVal">0</span>/3 ❌</div>
+        </div>
+        <div class="timer-container">
+            <div class="timer-bar" id="timerBar"></div>
+        </div>
+
+        <!-- رسالة التغذية الراجعة السريعة -->
+        <div id="feedbackBanner" class="feedbackbanner">إجابة صحيحة! +15 نقطة</div>
+
+        <!-- منطقة اللغز -->
+        <div class="puzzle-arena">
+            <div class="level-indicator" id="levelIndicator">المستوى 01 - فك تشفير الخزنة</div>
+
+            <div class="puzzle-card">
+                <div class="puzzle-title" id="puzzleTitle">أوجد قيمة الرمز المفقود لتأمين قفل المحل:</div>
+                <div class="equation-box" id="equationBox">5 + ? = 12</div>
+                <div class="hint-text" id="hintText">ركز في النمط الرياضي أو المنطقي</div>
+            </div>
+
+            <div class="options-grid" id="optionsGrid">
+                <!-- يتم تعبئتها ديناميكياً -->
+            </div>
+        </div>
+
+        <!-- شاشة البداية -->
+        <div id="startScreen" class="screen-overlay">
+            <h1>خزنة العتبة الكبرى</h1>
+            <p>لعبة ذكاء تحليلية متقدمة تختبر سرعة البديهة والمنطق الحسابي في فك أقفال الخزنات التجارية.</p>
+            <button class="btn-action-primary" onclick="startGame()">بدء التحدي الاحترافي</button>
+        </div>
+
+        <!-- شاشة انتهاء اللعبة -->
+        <div id="gameOverScreen" class="screen-overlay" style="display: none;">
+            <h1 style="background: linear-gradient(135deg, #ef4444, #f87171); -webkit-background-clip: text;">تأمين الخزنة (فشل)</h1>
+            <p>لقد وصلت للحد الأقصى من الأخطاء، تم قفل النظام أماناً!</p>
+            <p style="font-size: 1.2rem; color: #fff; margin-bottom: 25px;">مجموع النقاط النهائى: <span id="finalScore" style="color: #3b82f6;">0</span></p>
+            <button class="btn-action-primary" onclick="startGame()">محاولة أخرى</button>
+        </div>
+    </div>
+
+    <script>
+        // نظام الصوت المدمج (Web Audio API) بدون ملفات خارجية
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        function playSound(type) {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            osc.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+
+            if (type === 'click') {
+                osc.frequency.setValueAtTime(400, audioCtx.currentTime);
+                gainNode.gain.setValueAtTime(0.05, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.08);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.08);
+            } else if (type === 'success') {
+                osc.frequency.setValueAtTime(587.33, audioCtx.currentTime);
+                osc.frequency.setValueAtTime(880, audioCtx.currentTime + 0.1);
+                gainNode.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.3);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.3);
+            } else if (type === 'error') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(180, audioCtx.currentTime);
+                osc.frequency.setValueAtTime(110, audioCtx.currentTime + 0.15);
+                gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.35);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.35);
+            }
+        }
+
+        let score = 0;
+        let streak = 0;
+        let mistakes = 0;
+        let level = 1;
+        let currentAnswer = 0;
+        let timerInterval = null;
+        let timeLeft = 100;
+        let isPlaying = false;
+
+        const scoreVal = document.getElementById('scoreVal');
+        const streakVal = document.getElementById('streakVal');
+        const mistakesVal = document.getElementById('mistakesVal');
+        const levelIndicator = document.getElementById('levelIndicator');
+        const puzzleTitle = document.getElementById('puzzleTitle');
+        const equationBox = document.getElementById('equationBox');
+        const hintText = document.getElementById('hintText');
+        const optionsGrid = document.getElementById('optionsGrid');
+        const timerBar = document.getElementById('timerBar');
+        const startScreen = document.getElementById('startScreen');
+        const gameOverScreen = document.getElementById('gameOverScreen');
+        const finalScore = document.getElementById('finalScore');
+        const feedbackBanner = document.getElementById('feedbackBanner');
+
+        function startGame() {
+            score = 0;
+            streak = 0;
+            mistakes = 0;
+            level = 1;
+            startScreen.style.display = 'none';
+            gameOverScreen.style.display = 'none';
+            isPlaying = true;
+            updateHUD();
+            nextPuzzle();
+        }
+
+        function updateHUD() {
+            scoreVal.innerText = score;
+            streakVal.innerText = streak + 'x';
+            mistakesVal.innerText = mistakes;
+            levelIndicator.innerText = `المستوى ${level < 10 ? '0' + level : level} - فك تشفير الخزنة`;
+        }
+
+        function nextPuzzle() {
+            if (!isPlaying) return;
+            clearInterval(timerInterval);
+            
+            // تحديد نوع الألغاز بناءً على المستوى (تصاعدي في الذكاء والصعوبة)
+            let puzzleType = Math.floor(Math.random() * 3);
+            let questionStr = "";
+            let hintStr = "";
+
+            if (puzzleType === 0) {
+                // لغز معادلة مجهولة
+                let a = Math.floor(Math.random() * 15) + 5;
+                let b = Math.floor(Math.random() * 20) + 10;
+                let op = Math.random() > 0.5 ? '+' : '-';
+                if (op === '-') {
+                    currentAnswer = Math.floor(Math.random() * 10) + 1;
+                    let result = a - currentAnswer;
+                    questionStr = `${a} - ? = ${result}`;
+                } else {
+                    currentAnswer = Math.floor(Math.random() * 12) + 2;
+                    let result = a + currentAnswer;
+                    questionStr = `${a} + ? = ${result}`;
+                }
+                hintStr = "أوجد القيمة الحسابية المفقودة بدقة";
+            } else if (puzzleType === 1) {
+                // لغز متتالية عددية
+                let start = Math.floor(Math.random() * 5) + 2;
+                let step = Math.floor(Math.random() * 4) + 2;
+                let seq = [start, start + step, start + (step * 2)];
+                currentAnswer = start + (step * 3);
+                questionStr = `${seq[0]}، ${seq[1]}، ${seq[2]}، ؟`;
+                hintStr = "اكتشف النمط المتسلسل للرقم التالي";
+            } else {
+                // لغز منطقي ضربي
+                let a = Math.floor(Math.random() * 6) + 2;
+                let b = Math.floor(Math.random() * 6) + 2;
+                currentAnswer = a * b;
+                questionStr = `${a} × ${b} = ؟`;
+                hintStr = "ناتج عملية الضرب السريعة للأقفال";
+            }
+
+            equationBox.innerText = questionStr;
+            hintText.innerText = hintStr;
+
+            generateOptions(currentAnswer);
+            startTimer();
+        }
+
+        function generateOptions(correct) {
+            optionsGrid.innerHTML = '';
+            let options = [correct];
+
+            while (options.length < 4) {
+                let offset = (Math.random() > 0.5 ? 1 : -1) * (Math.floor(Math.random() * 4) + 1);
+                let wrongOpt = correct + offset;
+                if (wrongOpt > 0 && !options.includes(wrongOpt)) {
+                    options.push(wrongOpt);
+                }
+            }
+
+            // خلط الخيارات عشوائياً
+            options.sort(() => Math.random() - 0.5);
+
+            options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.classList.add('btn-option');
+                btn.innerText = opt;
+                btn.onclick = () => checkAnswer(opt, correct);
+                optionsGrid.appendChild(btn);
+            });
+        }
+
+        function startTimer() {
+            timeLeft = 100;
+            let speedDec = 1.5 + (level * 0.2); // تسرع الوقت مع كل مستوى
+            timerInterval = setInterval(() => {
+                timeLeft -= speedDec;
+                timerBar.style.width = timeLeft + '%';
+
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    handleWrongAnswer("انتهى وقت فك التشفير!");
+                }
+            }, 100);
+        }
+
+        function checkAnswer(selected, correct) {
+            if (!isPlaying) return;
+            clearInterval(timerInterval);
+            playSound('click');
+
+            if (selected === correct) {
+                playSound('success');
+                streak++;
+                let pointsEarned = 10 + (streak * 3) + level * 2;
+                score += pointsEarned;
+                level++;
+                showFeedback(`إجابة صحيحة! +${pointsEarned}`);
+                updateHUD();
+                setTimeout(nextPuzzle, 600);
+            } else {
+                handleWrongAnswer("إجابة خاطئة في القفل!");
+            }
+        }
+
+        function handleWrongAnswer(msg) {
+            playSound('error');
+            streak = 0;
+            mistakes++;
+            updateHUD();
+            showFeedback(msg, true);
+
+            if (mistakes >= 3) {
+                gameOver();
+            } else {
+                setTimeout(nextPuzzle, 800);
+            }
+        }
+
+        function showFeedback(text, isError = false) {
+            feedbackBanner.innerText = text;
+            feedbackBanner.style.background = isError ? 'rgba(239, 68, 68, 0.9)' : 'rgba(16, 185, 129, 0.9)';
+            feedbackBanner.classList.add('show');
+            setTimeout(() => {
+                feedbackBanner.classList.remove('show');
+            }, 1000);
+        }
+
+        function gameOver() {
+            isPlaying = false;
+            clearInterval(timerInterval);
+            finalScore.innerText = score;
+            gameOverScreen.style.display = 'flex';
+        }
+    </script>
+</body>
+</html>
